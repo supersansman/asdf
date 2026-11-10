@@ -30,7 +30,7 @@ def change_scene(before, after):
             i.pack()
 
 class Door(tk.Toplevel):
-    def __init__(self, width, height, widthh, heighth):
+    def __init__(self, width, height, widthh, heighth, image):
         super().__init__()
 
         self.master = game_frame
@@ -41,40 +41,57 @@ class Door(tk.Toplevel):
         self.heighth = heighth
 
         self.resizable(False, False)
-        self.opened = False
+        self.closed = False
         self.doorframe = tk.Toplevel()
         self.withdraw()
         self.doorframe.withdraw()
-        self.doorbutton = tk.Button(window, text="block")
-        self.lightbutton = tk.Button(window, text="let there be light")
+        self.close_door_button = tk.Button(window, text="block", command=self.close_door)
+        self.open_door_button = tk.Button(window, text="open", command=self.open_door)
+        self.light_button = tk.Button(window, text="let there be light")
+
+        self.door_photoimage = tk.PhotoImage(file=image)
+        self.door_image = tk.Label(self.doorframe, image=self.door_photoimage)
+
         self.rearrange()
 
     def change_visibility(self, ahh):
         if ahh:
             self.deiconify()
             self.doorframe.deiconify()
-            self.doorbutton.pack()
-            self.lightbutton.pack()
+            self.close_door_button.pack()
+            self.light_button.pack()
         else:
             self.withdraw()
             self.doorframe.withdraw()
-            self.doorbutton.pack_forget()
-            self.lightbutton.pack_forget()
-    
+            self.close_door_button.pack_forget()
+            self.light_button.pack_forget()
+
     def rearrange(self):
         self.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
         self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
+        self.closed = False
+    
+    def close_door(self):
+        self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.height))
+        self.closed = True
+        self.close_door_button.pack_forget()
+        self.open_door_button.pack()
+    
+    def open_door(self):
+        self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
+        self.closed = False
+        self.open_door_button.pack_forget()
+        self.close_door_button.pack()
 
+left_door = Door(window_width // 4, window_height, 0, 0, "door.png")
+right_door = Door(window_width // 4, window_height, window_width // 4 * 3, 0, "door.png")
 
-side1 = Door(window_width // 4, window_height, 0, 0)
-side2 = Door(window_width // 4, window_height, window_width // 4 * 3, 0)
+start_button = tk.Button(window, text="시작", command=lambda: change_scene(classifryer["menu"], classifryer["game"]))
+suicide_button = tk.Button(window, text="죽기", command=window.destroy)
 
-button1 = tk.Button(window, text="시작", command=lambda: change_scene(classifryer["menu"], classifryer["game"]))
-button2 = tk.Button(window, text="죽기", command=window.destroy)
+start_button.pack()
+suicide_button.pack()
 
-button1.pack()
-button2.pack()
-
-classifryer = {"menu": [button1, button2], "game": [side1, side2]}
+classifryer = {"menu": [start_button, suicide_button], "game": [left_door, right_door]}
 
 window.mainloop()
