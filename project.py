@@ -25,23 +25,29 @@ def change_scene(before, after):
     for i in after:
         if type(i) == Door:
             i.change_visibility(True)
+            i.rearrange()
         else:
             i.pack()
 
 class Door(tk.Toplevel):
-    def __init__(self, width, height, widthh, heighth, dwidthh, dheighth):
+    def __init__(self, width, height, widthh, heighth):
         super().__init__()
 
         self.master = game_frame
-        self.geometry("%dx%d+%d+%d" % (width, height, widthh, heighth))
+        
+        self.width = width
+        self.height = height
+        self.widthh = widthh
+        self.heighth = heighth
+
         self.resizable(False, False)
         self.opened = False
         self.doorframe = tk.Toplevel()
-        self.doorframe.geometry("%dx%d+%d+%d" % (width, height, dwidthh, dheighth))
         self.withdraw()
         self.doorframe.withdraw()
         self.doorbutton = tk.Button(window, text="block")
         self.lightbutton = tk.Button(window, text="let there be light")
+        self.rearrange()
 
     def change_visibility(self, ahh):
         if ahh:
@@ -54,13 +60,17 @@ class Door(tk.Toplevel):
             self.doorframe.withdraw()
             self.doorbutton.pack_forget()
             self.lightbutton.pack_forget()
+    
+    def rearrange(self):
+        self.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
+        self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
 
 
-side1 = Door(window_width // 4, window_height, 0, 0, 0, -window_height)
-side2 = Door(window_width // 4, window_height, window_width // 4 * 3, 0, window_width // 4 * 3, -window_height)
+side1 = Door(window_width // 4, window_height, 0, 0)
+side2 = Door(window_width // 4, window_height, window_width // 4 * 3, 0)
 
 button1 = tk.Button(window, text="시작", command=lambda: change_scene(classifryer["menu"], classifryer["game"]))
-button2 = tk.Button(window, text="죽기")
+button2 = tk.Button(window, text="죽기", command=window.destroy)
 
 button1.pack()
 button2.pack()
