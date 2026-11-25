@@ -14,18 +14,25 @@ window.resizable(False, False)
 menu_frame = tk.Frame(window)
 menu_frame.pack()
 
-game_frame = tk.Frame()
+game_top = tk.Toplevel()
+game_top.geometry("%dx%d+%d+%d" % (window_width // 2, window_height // 2, window_width // 4, window_height // 4))
+game_top.withdraw()
 
 def change_scene(before, after):
     for i in before:
         if type(i) == Door or type(i) == Camera:
             i.change_visibility(False)
+            i.withdraw()
+        elif type(i) == tk.Toplevel or type(i) == tk.Tk:
+            i.withdraw()
         else:
             i.pack_forget()
     for i in after:
         if type(i) == Door or type(i) == Camera:
             i.change_visibility(True)
             i.rearrange()
+        elif type(i) == tk.Toplevel or type(i) == tk.Tk:
+            i.deiconify()
         else:
             i.pack()
 
@@ -33,7 +40,7 @@ class Door(tk.Toplevel):
     def __init__(self, width, height, widthh, heighth, image):
         super().__init__()
 
-        self.master = game_frame
+        self.master = game_top
         
         self.width = width
         self.height = height
@@ -44,10 +51,11 @@ class Door(tk.Toplevel):
         self.closed = False
         self.lightened = False
         self.doorframe = tk.Toplevel()
+        self.doorframe.resizable(False, False)
         self.withdraw()
         self.doorframe.withdraw()
-        self.door_button = tk.Button(window, text="닫기", command=self.interact_door)
-        self.light_button = tk.Button(window, text="let there be light", command=self.interact_light)
+        self.door_button = tk.Button(game_top, text="닫기", command=self.interact_door)
+        self.light_button = tk.Button(game_top, text="let there be light", command=self.interact_light)
 
         self.door_photoimage = tk.PhotoImage(file=image)
         self.door_image = tk.Label(self.doorframe, image=self.door_photoimage)
@@ -73,6 +81,8 @@ class Door(tk.Toplevel):
         self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
         self.closed = False
         self.lightened = False
+        self.door_button.config(text="닫기")
+        self.light_button.config(text="let there be light")
 
     def interact_door(self):
         if self.closed:
@@ -96,23 +106,34 @@ class Camera(tk.Toplevel):
     def __init__(self):
         super().__init__()
 
-        self.master = game_frame
+        self.opened = False
+
+        self.master = game_top
         self.width = window_width // 2
         self.height = window_height // 4 * 3
         self.widthh = window_width // 4
-        self.heighth = window_height // 4
-
+        self.heighth = window_height // 4 * 3
+        self.resizable(False, False)
+        self.open_button = tk.Button(game_top, text="열다", command=self.interact_camera)
+        self.close_button = tk.Button(self, text="닫다")
         self.withdraw()
         self.rearrange()
-    
+
     def change_visibility(self, ahh):
         if ahh:
-            self.deiconify()
+            self.open_button.pack()
         else:
             self.withdraw()
+            self.open_button.pack_forget()
+            self.close_button.pack_forget()
 
     def rearrange(self):
         self.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
+        self.opened = False
+    
+    def interact_camera(self):
+        self.geometry("%dx%d+%d+%d" % (self.width, self.height, window_width // 4, window_height // 4))
+        self.deiconify()
 
 left_door = Door(window_width // 4, window_height, 0, 0, "door.png")
 right_door = Door(window_width // 4, window_height, window_width // 4 * 3, 0, "door.png")
@@ -122,11 +143,11 @@ camera = Camera()
 start_button = tk.Button(window, text="시작", command=lambda: change_scene(classifryer["menu"], classifryer["game"]))
 suicide_button = tk.Button(window, text="죽기", command=window.destroy)
 
-hell_button = tk.Button(window, text="지옥가기", command=lambda: change_scene(classifryer["game"], classifryer["menu"]))
+hell_button = tk.Button(game_top, text="지옥가기", command=lambda: change_scene(classifryer["game"], classifryer["menu"]))
 
 start_button.pack()
 suicide_button.pack()
 
-classifryer = {"menu": [start_button, suicide_button], "game": [left_door, right_door, camera, hell_button]}
+classifryer = {"menu": [window, start_button, suicide_button], "game": [game_top, left_door, right_door, camera, hell_button]}
 
 window.mainloop()
