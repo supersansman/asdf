@@ -37,7 +37,7 @@ def change_scene(before, after):
             i.pack()
 
 class Door(tk.Toplevel):
-    def __init__(self, width, height, widthh, heighth, image):
+    def __init__(self, width, height, widthh, heighth, image, myside):
         super().__init__()
 
         self.master = game_top
@@ -46,6 +46,7 @@ class Door(tk.Toplevel):
         self.height = height
         self.widthh = widthh
         self.heighth = heighth
+        self.myside = myside
 
         self.resizable(False, False)
         self.closed = False
@@ -66,8 +67,8 @@ class Door(tk.Toplevel):
         if ahh:
             self.deiconify()
             self.doorframe.deiconify()
-            self.door_button.pack()
-            self.light_button.pack()
+            self.door_button.pack(side=self.myside)
+            self.light_button.pack(side=self.myside)
             self.door_image.pack()
         else:
             self.withdraw()
@@ -108,20 +109,30 @@ class Camera(tk.Toplevel):
 
         self.opened = False
 
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+
         self.master = game_top
-        self.width = window_width // 2
-        self.height = window_height // 4 * 3
-        self.widthh = window_width // 4
-        self.heighth = window_height // 4 * 3
+        self.width = window_width
+        self.height = window_height
+        self.widthh = window_width
+        self.heighth = window_height
         self.resizable(False, False)
-        self.open_button = tk.Button(game_top, text="열다", command=self.interact_camera)
-        self.close_button = tk.Button(self, text="닫다")
+        self.open_button = tk.Button(game_top, text="열다", command=lambda: self.interact_camera(True))
+        self.close_button = tk.Button(self, text="닫다", command=lambda: self.interact_camera(False))
+
+        self.camera_image_frame = ttk.Labelframe(self, text="camera")
+        self.asdfas = tk.Label(self.camera_image_frame, text="undertale")
+
         self.withdraw()
         self.rearrange()
 
     def change_visibility(self, ahh):
         if ahh:
             self.open_button.pack()
+            self.camera_image_frame.grid(row=0, column=0, sticky="ns")
+            self.close_button.grid(row=0, column=1, sticky="ns")
+            self.asdfas.pack()
         else:
             self.withdraw()
             self.open_button.pack_forget()
@@ -131,12 +142,18 @@ class Camera(tk.Toplevel):
         self.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
         self.opened = False
     
-    def interact_camera(self):
-        self.geometry("%dx%d+%d+%d" % (self.width, self.height, window_width // 4, window_height // 4))
-        self.deiconify()
+    def interact_camera(self, dying_in_fire):
+        if dying_in_fire:
+            self.geometry("%dx%d+%d+%d" % (self.width, self.height, 0, 0))
+            self.opened = True
+            self.deiconify()
+        else:
+            self.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
+            self.opened = False
+            self.withdraw()
 
-left_door = Door(window_width // 4, window_height, 0, 0, "door.png")
-right_door = Door(window_width // 4, window_height, window_width // 4 * 3, 0, "door.png")
+left_door = Door(window_width // 4, window_height, 0, 0, "door.png", "left")
+right_door = Door(window_width // 4, window_height, window_width // 4 * 3, 0, "door.png", "right")
 
 camera = Camera()
 
