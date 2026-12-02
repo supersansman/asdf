@@ -51,6 +51,7 @@ class Door(tk.Toplevel):
         self.resizable(False, False)
         self.closed = False
         self.lightened = False
+        self.activating = False
         self.doorframe = tk.Toplevel()
         self.doorframe.resizable(False, False)
         self.withdraw()
@@ -82,19 +83,21 @@ class Door(tk.Toplevel):
         self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
         self.closed = False
         self.lightened = False
+        self.activating = False
         self.door_button.config(text="닫기")
         self.light_button.config(text="let there be light")
 
     def interact_door(self):
-        if self.closed:
-            self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
-            self.closed = False
-            self.door_button.config(text="닫기")
-        else:
-            self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
-            self.closed = True
-            self.door_button.config(text="열기")
-    
+        if not self.activating:
+            if self.closed:
+                self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, -self.height))
+                self.closed = False
+                self.door_button.config(text="닫기")
+            else:
+                self.doorframe.geometry("%dx%d+%d+%d" % (self.width, self.height, self.widthh, self.heighth))
+                self.closed = True
+                self.door_button.config(text="열기")
+
     def interact_light(self):
         if self.lightened:
             self.lightened = False
@@ -119,10 +122,13 @@ class Camera(tk.Toplevel):
         self.heighth = window_height
         self.resizable(False, False)
         self.open_button = tk.Button(game_top, text="열다", command=lambda: self.interact_camera(True))
-        self.close_button = tk.Button(self, text="닫다", command=lambda: self.interact_camera(False))
+        self.close_button = tk.Button(self, text="닫다", command=lambda: self.interact_camera(False), width=self.width, height=self.height // 200)
 
         self.camera_image_frame = ttk.Labelframe(self, text="camera")
         self.asdfas = tk.Label(self.camera_image_frame, text="undertale")
+
+        self.camera_buttons_frame = ttk.Labelframe(self, text="buttons")
+        self.aasdfas = tk.Label(self.camera_buttons_frame, text="undertale")
 
         self.withdraw()
         self.rearrange()
@@ -130,9 +136,11 @@ class Camera(tk.Toplevel):
     def change_visibility(self, ahh):
         if ahh:
             self.open_button.pack()
-            self.camera_image_frame.grid(row=0, column=0, sticky="ns")
-            self.close_button.grid(row=0, column=1, sticky="ns")
+            self.camera_image_frame.grid(row=0, column=0, sticky="nsw")
+            self.camera_buttons_frame.grid(row=0, column=1, sticky="nse")
+            self.close_button.grid(row=1, column=0, columnspan=2, sticky="s")
             self.asdfas.pack()
+            self.aasdfas.pack()
         else:
             self.withdraw()
             self.open_button.pack_forget()
